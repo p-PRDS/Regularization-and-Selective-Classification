@@ -31,7 +31,7 @@ def train(model, trainloader, valloader, criterion, optimizer, scheduler=None, w
     eval_loaders = {'val':valloader, 'train':eval_trainloader} if eval_trainloader else {'val':valloader}
     best = {'Accuracy':0, 'NLL':9999, 'FC-AURC':1, 'AURC':1}
 
-    warmup_scheduler = WarmUpLR(optimizer, warmup_steps)
+    if warmup_steps > 0: warmup_scheduler = WarmUpLR(optimizer, warmup_steps)
 
     #First evaluation on step 0
     log_dicts = evaluate_on_dataloader_dict(model, eval_loaders, metrics_dict, return_logits=False, return_labels=False)
@@ -48,8 +48,11 @@ def train(model, trainloader, valloader, criterion, optimizer, scheduler=None, w
             optimizer.zero_grad()
             output = model(images)
             loss = criterion(output, labels)
-            loss.backward()
-            optimizer.step()
+            # When every parameter is frozen (e.g. only BatchNorm running statistics are being
+            # re-estimated), the forward pass in train mode is all that is needed.
+            if loss.requires_grad:
+                loss.backward()
+                optimizer.step()
             if step < warmup_steps:
                 warmup_scheduler.step()
             step+=1
@@ -79,7 +82,7 @@ def train(model, trainloader, valloader, criterion, optimizer, scheduler=None, w
                         best['AURC'] = log_dicts['val AURC']
                 set_train_mode(model, frozen_modules)
             if scheduler and step >= warmup_steps: scheduler.step()
-            if step >- n_steps: break
+            if step >= n_steps: break
 
     torch.save(model.state_dict(), f'{saving_path}/weights/{file_name}_LastStep.pt')
     if wb: wb.finish()

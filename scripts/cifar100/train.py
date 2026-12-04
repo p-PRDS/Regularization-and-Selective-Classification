@@ -22,10 +22,11 @@ def main(cfg:DictConfig) -> None:
                 num_workers=2,
                 batch_size=cfg.train.batchsize,
                 val_prop=cfg.train.valid_prop,
-                random_seed=(cfg.train.fold+1)*cfg.train.seeds.dataset,
-                dataloader_generator_seed=(cfg.train.fold+1)*cfg.train.seeds.dataloader,
+                random_seed=(cfg.fold+1)*cfg.train.seeds.dataset,
+                dataloader_generator_seed=(cfg.fold+1)*cfg.train.seeds.dataloader,
                 val_batchsize=2048,
-                eval_trainloader=cfg.train.metrics.get('train') is not None
+                eval_trainloader=cfg.train.metrics.get('train') is not None,
+                transform_train= cfg.train.get("transform_train")
             )
     if len(eval_trainloader):
         eval_trainloader = eval_trainloader[0]
@@ -33,14 +34,17 @@ def main(cfg:DictConfig) -> None:
         eval_trainloader = None
     
     #Model Initialization
-    torch.manual_seed((cfg.train.fold+1)*cfg.train.seeds.weights)
+    torch.manual_seed((cfg.fold+1)*cfg.train.seeds.weights)
     model = instantiate(cfg.model)
-    if cfg.train.get('set_model') is not None: 
-        instantiate(cfg.train.set_model, model=model)
+    set_model = cfg.train.get('set_model')
+    if set_model is not None:
+        steps = set_model if OmegaConf.is_list(set_model) else [set_model]
+        for step in steps:
+            instantiate(step, model)
 
     #Optimizer, Scheduler, Loss
     optimizer = instantiate(cfg.train.optimizer, params=model.parameters())
-    scheduler = instantiate(cfg.train.scheduler, optimizer=optimizer)
+    scheduler = instantiate(cfg.train.get("scheduler"), optimizer=optimizer)
     loss = instantiate(cfg.train.loss)
 
     #Metrics Dictionary

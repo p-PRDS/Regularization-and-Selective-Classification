@@ -1,0 +1,36 @@
+# @package _global_
+
+defaults:
+  - override /train: estimation_finetuning
+  - override /model: googlenet
+  - override /train/scheduler: CosineAnnealingLR
+  - _self_
+
+train:
+  batchsize: 64
+  valid_prop: 0.1
+  n_steps: 7040
+  n_steps_for_eval: 35
+  warmup_steps: 0
+  optimizer:
+    lr: 0.0001
+  scheduler:
+    T_max: 200
+
+  classifier: ${model.netname}_LS_0_MU_1.0_CM_1.0_WD_0.0005_fold_${fold}_LastStep
+
+  set_model:
+    - _target_: torch.nn.Module.load_state_dict
+      state_dict: 
+        _target_: torch.load
+        f: ${paths.models}/cifar/classifiers/${model.netname}/weights/${train.classifier}.pt
+
+  wandb:
+    group: ${model.netname}MUCM_FineTuning_AllModel_LR_${train.optimizer.lr}_BatchSize_${train.batchsize}_Cosine
+  
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      train.optimizer.lr: 0.1, 0.01, 0.001, 0.0001
+      fold: 0

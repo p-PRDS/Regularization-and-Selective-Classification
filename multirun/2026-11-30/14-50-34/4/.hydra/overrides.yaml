@@ -1,0 +1,2 @@
+- model=googlenet
+- +experiments=eval_classifiers

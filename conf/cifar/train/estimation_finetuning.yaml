@@ -1,0 +1,50 @@
+defaults:
+  - loss: CrossEntropy
+  - optimizer: SGD
+  - scheduler: null
+  - seeds: default
+  - wandb: estimators
+  - metrics: estimators
+  - _self_
+
+batchsize: 128
+valid_prop: 0.1
+n_steps: 3520
+n_steps_for_eval: 35
+warmup_steps: 352
+
+#scheduler: 
+#  milestones: [3168, 6336, 9504]
+#  gamma: 0.2
+
+mixup: 0.0
+cutmix: 0.0
+optimizer:
+  weight_decay: 0
+
+classifier: ${model.netname}_LS_0.1_MU_1.0_CM_1.0_WD_0.0005_fold_${fold}_LastStep
+
+#metrics:
+#  val: 
+#    FC-AURC:
+#      classifier_logits_path: ${paths.models}/cifar/classifiers/${model.netname}/logits/val/${train.classifier}.pt
+  
+#  train:
+#    FC-AURC:
+#      classifier_logits_path: ${paths.models}/cifar/classifiers/${model.netname}/logits/train/${train.classifier}.pt
+
+set_model:
+  - _target_: torch.nn.Module.load_state_dict
+    state_dict: 
+      _target_: torch.load
+      f: ${paths.models}/cifar/classifiers/${model.netname}/weights/${train.classifier}.pt
+  #- _target_: regularization_and_sc.fine_tuning.utils.freeze_model_but_lastlayer
+  #  freeze_batchnorm_weights: False
+  #  freeze_batchnorm_statistics: False
+
+wandb:
+  group: ${model.netname}_FineTuning_AllModel_LR_${train.optimizer.lr}
+
+name: ${train.wandb.group}_fold_${fold}
+
+saving_path: ${paths.models}/cifar/estimators/finetuning/${model.netname}

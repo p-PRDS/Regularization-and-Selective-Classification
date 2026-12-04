@@ -1,0 +1,51 @@
+defaults:
+  - loss: CrossEntropy
+  - optimizer: SGD
+  #- scheduler: MultiStepLR
+  - seeds: default
+  - wandb: estimators
+  - metrics: estimators
+  - _self_
+
+batchsize: 128
+valid_prop: 0.1
+n_steps: 10560
+n_steps_for_eval: 352
+warmup_steps: 352
+
+#scheduler: 
+#  milestones: [3168, 6336, 9504]
+#  gamma: 0.2
+
+mixup: 0.0
+cutmix: 0.0
+
+classifier: googlenet_LS_0.1_MU_1.0_CM_1.0_WD_0.0005_fold_${fold}_LastStep
+
+metrics:
+  val: 
+    FC-AURC:
+      classifier_logits_path: ${paths.models}/cifar/classifiers/googlenet/logits/val/${train.classifier}.pt
+  
+  train:
+    FC-AURC:
+      classifier_logits_path: ${paths.models}/cifar/classifiers/googlenet/logits/train/${train.classifier}.pt
+
+head_depth: 0
+head_size: 1
+set_model:
+  - _target_: torch.nn.Module.load_state_dict
+    state_dict: 
+      _target_: torch.load
+      f: ${paths.models}/cifar/classifiers/googlenet/weights/${train.classifier}.pt
+  - _target_: regularization_and_sc.fine_tuning.utils.freeze_model_but_lastlayer
+  - _target_: regularization_and_sc.cifar.utils.increase_head_size
+    head_depth: ${train.head_depth}
+    head_size: ${train.head_size}
+
+name: ${model.netname}_NewHead_depth_${train.head_depth}_size_${train.head_size}_fold_${fold}
+
+wandb:
+  group: ${model.netname}_NewHead_depth_${train.head_depth}_size_${train.head_size}
+
+saving_path: ${paths.models}/cifar/estimators/finetuning/${model.netname}

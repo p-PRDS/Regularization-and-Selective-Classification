@@ -1,0 +1,6 @@
+- train.loss.label_smoothing=0
+- train.mixup=0
+- train.cutmix=0
+- train.optimizer.weight_decay=0
+- train.fold=0
+- +experiments/best_classifier_search=_crossentropy_only

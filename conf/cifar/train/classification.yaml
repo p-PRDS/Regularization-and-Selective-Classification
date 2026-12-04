@@ -20,5 +20,5 @@ cutmix: 1.0
 wandb:
   group: ${model.netname}_LS_${train.loss.label_smoothing}_MU_${train.mixup}_CM_${train.cutmix}_WD_${train.optimizer.weight_decay}
   
-name: ${model.netname}_LS_${train.loss.label_smoothing}_MU_${train.mixup}_CM_${train.cutmix}_WD_${train.optimizer.weight_decay}_fold_${train.fold}
+name: ${model.netname}_LS_${train.loss.label_smoothing}_MU_${train.mixup}_CM_${train.cutmix}_WD_${train.optimizer.weight_decay}_fold_${fold}
 saving_path: ${paths.models}/cifar/classifiers/${model.netname}

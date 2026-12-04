@@ -1,0 +1,4 @@
+- train.head_depth=0
+- train.head_size=0
+- fold=0
+- +experiments=train_estimator_deephead

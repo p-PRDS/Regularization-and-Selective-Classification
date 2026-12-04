@@ -1,0 +1,33 @@
+defaults:
+  - metrics: estimator
+  - _self_
+
+classifier: ${model.netname}_LS_0.1_MU_1.0_CM_1.0_WD_0.0005_fold_${fold}_LastStep
+
+valid_prop: 0.1
+data_seed: 42
+
+metrics:
+  val: 
+    FC-AURC:
+      classifier_logits_path: ${paths.models}/cifar/classifiers/${model.netname}/logits/val/${eval.classifier}.pt
+  
+  train:
+    FC-AURC:
+      classifier_logits_path: ${paths.models}/cifar/classifiers/${model.netname}/logits/train/${eval.classifier}.pt
+    
+  test: 
+    FC-AURC:
+      classifier_logits_path: ${paths.models}/cifar/classifiers/${model.netname}/logits/test/${eval.classifier}.pt
+
+set_model:
+  - _target_: torch.nn.Module.load_state_dict
+    state_dict: 
+      _target_: torch.load
+      f: ${paths.models}/cifar/estimators/finetuning/${model.netname}/weights/${model.netname}_FineTuningLastLayer_fold_${fold}_LastStep.pt
+
+model:
+  path: ${paths.models}/cifar/estimators/finetuning/${model.netname}
+  weights_name: ${model.netname}_FineTuningLastLayer_fold_${fold}_LastStep
+
+metrics_df_name: ${model.netname}_FineTuningLastLayer_LastStep

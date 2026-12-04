@@ -1,0 +1,3 @@
+- +experiments=classifier_search/_cutmix
+- model=resnet34
+- fold=2

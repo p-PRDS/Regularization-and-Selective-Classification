@@ -1,0 +1,3 @@
+- model=resnet18
+- fold=1
+- +experiments=train_finetuning

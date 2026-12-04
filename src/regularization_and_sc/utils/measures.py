@@ -5,7 +5,7 @@ Note that some measures return confidence (max, margin),
 while others return uncertainty (entropy, energy).
 Conversion between both can be made with a signal exchange'''
 
-def MSP(y:torch.tensor, dt=torch.float32):
+def MSP(y:torch.tensor, dt=torch.float64):
     return y.softmax(-1, dtype=dt).max(-1).values
 
 def entropy(y:torch.tensor):

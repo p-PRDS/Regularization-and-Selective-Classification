@@ -7,8 +7,15 @@ val:
     AURC:
       _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
       _partial_: true
-    FC-AURC:
-      _target_: regularization_and_sc.utils.metrics.FC_AURC
+    AURC(LogitsMargin):
+      _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
+      confidence_fn: 
+        _target_: regularization_and_sc.utils.measures.margin_logits
+        _partial_: true
+      _partial_: true
+    pNormMaxLogit-AURC:
+      _target_: regularization_and_sc.utils.metrics.pNormMaxLogit_AURC
+      _partial_: true
 
 train:
   Accuracy:
@@ -19,5 +26,3 @@ train:
   AURC:
     _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
     _partial_: true
-  FC-AURC:
-    _target_: regularization_and_sc.utils.metrics.FC_AURC

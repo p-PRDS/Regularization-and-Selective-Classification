@@ -1,0 +1,6 @@
+# LogitNorm (Wei et al., 2022): CE(z / (tau * ||z||_2)), no centering
+_target_: regularization_and_sc.utils.losses.pNormCrossEntropyLoss
+label_smoothing: 0
+p: 2
+center: false
+beta: 25.0  # = 1/tau, tau = 0.04 (LogitNorm CIFAR default)

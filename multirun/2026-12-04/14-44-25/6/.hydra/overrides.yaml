@@ -1,0 +1,3 @@
+- model=stochasticdepth50
+- fold=0
+- +experiments=train_finetuning

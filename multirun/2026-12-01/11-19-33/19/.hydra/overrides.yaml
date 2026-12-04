@@ -1,0 +1,4 @@
+- model=shufflenetv2
+- eval.run_tag=FT_LogitNorm_Cosine
+- fold=1
+- +experiments=eval_estimation_LogitNorm

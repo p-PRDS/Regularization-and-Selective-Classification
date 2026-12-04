@@ -1,0 +1,23 @@
+# @package _global_
+
+defaults:
+  - override /eval: classification
+  - override /model: googlenet
+  - _self_
+
+
+eval:
+  model:
+    path: ${paths.models}/cifar/classifiers/${model.netname}
+    weights_name: ${eval.metrics_df_name}_fold_${fold}_LastStep
+
+  run_tag: LS_0.1_MU_1.0_CM_1.0_WD_0.0005
+  metrics_df_name: ${model.netname}_${eval.run_tag}
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model: densenet121
+      eval.run_tag: LS_0.1_MU_1.0_CM_1.0_WD_0.0005 #,LS_0.1_MU_0_CM_0_WD_0.0005,LS_0_MU_0_CM_0_WD_0.0005
+      fold: 0,1,2

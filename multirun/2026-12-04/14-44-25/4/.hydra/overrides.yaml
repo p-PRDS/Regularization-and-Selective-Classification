@@ -1,0 +1,3 @@
+- model=resnext50
+- fold=1
+- +experiments=train_finetuning

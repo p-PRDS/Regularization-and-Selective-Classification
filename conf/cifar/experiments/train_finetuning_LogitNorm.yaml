@@ -1,0 +1,38 @@
+# @package _global_
+
+defaults:
+  - override /train: estimation_finetuning
+  - override /model: googlenet
+  - override /train/scheduler: CosineAnnealingLR
+  - override /train/loss: LogitNorm
+  - _self_
+
+train:
+  batchsize: 64
+  valid_prop: 0.1
+  n_steps: 3500
+  n_steps_for_eval: 35
+  warmup_steps: 0
+  optimizer:
+    lr: 0.0001
+  
+  scheduler:
+    T_max: 100
+  
+  #classifier: ${model.netname}_FineTuning_AllModel_LR_0.0001_BatchSize_64_Cosine_fold_${fold}_LastStep
+
+  set_model:
+    - _target_: torch.nn.Module.load_state_dict
+      state_dict: 
+        _target_: torch.load
+        f: ${paths.models}/cifar/classifiers/${model.netname}/weights/${train.classifier}.pt
+
+  wandb:
+    group: ${model.netname}_LogitNorm_Cosine
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model: mobilenetv2,shufflenetv2,vgg16,resnet50
+      fold: 0,1,2

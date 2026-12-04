@@ -165,6 +165,12 @@ def get_network(netname):
         sys.exit()
     return net
 
+import torch.nn as nn
+def increase_head_size(model, head_depth, head_size):
+    model.linear = nn.Sequential(nn.Sequential(*([nn.Linear(1024,1024), nn.ReLU()]*head_depth + 
+                                                 [nn.Linear(1024, 100), nn.BatchNorm1d(100)])))
+    return model
+
 class ApplyTransform(torch.utils.data.Dataset):
     def __init__(self, subset, transform=None):
         self.subset = subset
@@ -202,7 +208,9 @@ trainsize=None, mean=CIFAR100_MEAN, std=CIFAR100_STD, val_batchsize=None, eval_t
             transforms.ToTensor(),
             transforms.Normalize(mean, std)
     ])
-    if transform_train is None:
+    if transform_train  == "val":
+        transform_train = transform_val
+    elif transform_train is None:
         transform_train = transforms.Compose([
             #transforms.ToPILImage(),
             transforms.RandomCrop(32, padding=4),

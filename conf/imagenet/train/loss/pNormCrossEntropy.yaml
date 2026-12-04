@@ -1,0 +1,9 @@
+_target_: regularization_and_sc.utils.losses.pNormCrossEntropyLoss
+label_smoothing: 0
+p: 2
+beta: null
+center: true  # false + p=2 + beta=1/tau gives exactly LogitNorm
+# If both paths are set, p and beta are tuned at init (overriding the values above)
+logits_path: null
+labels_path: null
+tune_kwargs: null  # e.g. {p_range: [0,1,2,3,4,5,6,7], T_range: [0.5, 1.0, 1.5]}

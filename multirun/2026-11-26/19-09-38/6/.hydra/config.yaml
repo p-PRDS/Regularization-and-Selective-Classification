@@ -1,0 +1,125 @@
+model:
+  _target_: regularization_and_sc.cifar.utils.get_network
+  netname: googlenet
+train:
+  loss:
+    _target_: regularization_and_sc.utils.losses.pNormCrossEntropyLoss
+    label_smoothing: 0
+    p: 2
+    center: false
+    beta: 0.2
+  optimizer:
+    _target_: torch.optim.SGD
+    lr: 0.0001
+    momentum: 0.9
+    weight_decay: 0
+  scheduler:
+    _target_: torch.optim.lr_scheduler.CosineAnnealingLR
+    T_max: 100
+  seeds:
+    dataset: 42
+    weights: 42
+    dataloader: 42
+  wandb:
+    project: RegularizationInSC-Cifar-Estimators
+    name: ${train.name}
+    config:
+      batchsize: ${train.batchsize}
+      weight_decay: ${train.optimizer.weight_decay}
+      label_smoothing: ${train.loss.label_smoothing}
+      mixup: ${train.mixup}
+      cutmix: ${train.cutmix}
+    group: ${model.netname}CEFix_FineTuning_AllModel_LR_${train.optimizer.lr}_BatchSize_${train.batchsize}_Cosine_LogitNorm_B_${train.loss.beta}
+  metrics:
+    val:
+      Accuracy:
+        _target_: regularization_and_sc.utils.metrics.accuracy
+        _partial_: true
+      NLL:
+        _target_: torch.nn.CrossEntropyLoss
+      AURC:
+        _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
+        _partial_: true
+      AURC(MaxLogit):
+        _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
+        confidence_fn:
+          _target_: regularization_and_sc.utils.measures.max_logit
+          _partial_: true
+        _partial_: true
+      AURC(LogitsMargin):
+        _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
+        confidence_fn:
+          _target_: regularization_and_sc.utils.measures.margin_logits
+          _partial_: true
+        _partial_: true
+      pNormMaxLogit-AURC:
+        _target_: regularization_and_sc.utils.metrics.pNormMaxLogit_AURC
+        _partial_: true
+    train:
+      Accuracy:
+        _target_: regularization_and_sc.utils.metrics.accuracy
+        _partial_: true
+      NLL:
+        _target_: torch.nn.CrossEntropyLoss
+      AURC:
+        _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
+        _partial_: true
+  batchsize: 64
+  valid_prop: 0.1
+  n_steps: 3500
+  n_steps_for_eval: 35
+  warmup_steps: 0
+  mixup: 0.0
+  cutmix: 0.0
+  classifier: ${model.netname}_FineTuning_AllModel_LR_0.0001_BatchSize_64_Cosine_fold_${fold}_LastStep
+  set_model:
+  - _target_: torch.nn.Module.load_state_dict
+    state_dict:
+      _target_: torch.load
+      f: ${paths.models}/cifar/estimators/finetuning/${model.netname}/weights/${train.classifier}.pt
+  name: ${train.wandb.group}_fold_${fold}
+  saving_path: ${paths.models}/cifar/estimators/finetuning/${model.netname}
+eval:
+  metrics:
+    test:
+      Accuracy:
+        _target_: regularization_and_sc.utils.metrics.accuracy
+        _partial_: true
+      NLL:
+        _target_: torch.nn.CrossEntropyLoss
+      AURC:
+        _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
+        _partial_: true
+      pNormMaxLogit-AURC:
+        _target_: regularization_and_sc.utils.metrics.pNormMaxLogit_AURC
+        val_logits_path: ${eval.model.path}/logits/val/${eval.model.weights_name}.pt
+        val_labels_path: ${eval.model.path}/labels/val_labels_fold_${fold}.pt
+        _partial_: true
+    val:
+      Accuracy:
+        _target_: regularization_and_sc.utils.metrics.accuracy
+        _partial_: true
+      NLL:
+        _target_: torch.nn.CrossEntropyLoss
+      AURC:
+        _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
+        _partial_: true
+    train:
+      Accuracy:
+        _target_: regularization_and_sc.utils.metrics.accuracy
+        _partial_: true
+      NLL:
+        _target_: torch.nn.CrossEntropyLoss
+      AURC:
+        _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
+        _partial_: true
+  model:
+    path: ${paths.models}/cifar/classifiers/${model.netname}
+    weights_name: ${model.netname}_LS_0_MU_0_CM_0_WD_0.0005_fold_${fold}_LastStep
+  data_seed: 42
+  valid_prop: 0.1
+  metrics_df_name: ${model.netname}_LS_0_MU_0_CM_0_WD_0.0005_LastStep
+paths:
+  project: /home/pedro-pordeus/regularization_and_sc
+  models: ${paths.project}/models
+fold: 1

@@ -1,0 +1,4 @@
+- model=resnet50
+- eval.run_tag=LS_0_MU_0_CM_0_WD_0.0005
+- fold=1
+- +experiments=eval_classifiers

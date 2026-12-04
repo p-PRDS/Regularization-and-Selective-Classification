@@ -1,0 +1,4 @@
+- fold=0
+- train.optimizer.lr=0.0001
+- train.batchsize=8
+- +experiments=train_finetuning

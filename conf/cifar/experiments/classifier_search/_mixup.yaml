@@ -1,0 +1,11 @@
+# @package _global_
+
+defaults:
+  - override /train: classification
+  - override /model: googlenet
+  - override /train/loss: LabelSmoothing
+  - _self_
+
+train:
+  mixup: 1.0
+  cutmix: 0.0

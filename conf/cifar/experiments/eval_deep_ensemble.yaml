@@ -1,0 +1,24 @@
+# @package _global_
+
+defaults:
+  - override /eval: estimation
+  - override /model: googlenet
+  - _self_
+
+eval:
+  model:
+    path: ${paths.models}/cifar/classifiers/${model.netname}
+    weights_name: ${model.netname}_LS_0.1_MU_1.0_CM_1.0_WD_0.0005_DeepEnsemble_fold_${fold}_LastStep
+  
+  metrics:
+    test:
+      FC-AURC:
+        ensemble: true
+    
+    val: 
+      FC-AURC:
+        ensemble: true
+
+    train: 
+      FC-AURC:
+        ensemble: true

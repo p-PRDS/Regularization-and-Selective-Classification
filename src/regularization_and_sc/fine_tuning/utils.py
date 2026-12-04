@@ -5,27 +5,34 @@ def freeze_modules(modules: list):
         for param in module.parameters():
             param.requires_grad = False
 
-def freeze_model_but_lastlayer(model, freeze_batchnorm=True):
-    modules = list(model.children())[:-1]
+def freeze_layers(model, freeze_last_layer=False, freeze_batchnorm_weights=True,
+                  freeze_batchnorm_statistics=True, reset_weights=False):
+    modules = list(model.children())
+    if not freeze_last_layer:
+        if reset_weights:
+            for m in modules[-1].modules():
+                if hasattr(m, 'reset_parameters'):
+                    m.reset_parameters()
+        modules = modules[:-1]
     freeze_modules(modules)
-    if not freeze_batchnorm:
-        for m in model.modules(): 
+    for module in modules:
+        for m in module.modules():
             if isinstance(m, torch.nn.modules.batchnorm._BatchNorm):
-                for p in m.parameters():
-                    p.requires_grad = True
+                m.freeze_statistics = freeze_batchnorm_statistics
+                if not freeze_batchnorm_weights:
+                    for p in m.parameters():
+                        p.requires_grad = True
+
 
 def set_train_mode(model, frozen_modules: list):
     model.train()
     for module in frozen_modules:
         module.eval()
+    for m in model.modules():
+        if isinstance(m, torch.nn.modules.batchnorm._BatchNorm) and hasattr(m, 'freeze_statistics'):
+            m.train(not m.freeze_statistics)
 
 def get_frozen_modules_from_grad(model) -> list:
-    """Return the top-most modules whose parameters all have requires_grad=False.
-
-    Modules without parameters (e.g. ReLU, pooling) are only included as part of
-    a frozen parent. Once a module is found to be fully frozen, its children are
-    not visited, so the returned list has no redundant nested modules.
-    """
     frozen_modules = []
 
     def _visit(module):

@@ -1,0 +1,1 @@
+[2026-11-30 21:47:07,838][opentelemetry.exporter.otlp.proto.http.metric_exporter][WARNING] - Transient error Service Unavailable encountered while exporting metrics batch, retrying in 1.09s.

@@ -1,0 +1,3 @@
+- +experiments=classifier_search/_mixup
+- model=resnet50
+- fold=2

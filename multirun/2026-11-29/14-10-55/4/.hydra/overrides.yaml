@@ -1,0 +1,3 @@
+- +experiments=classifier_search/_mixup
+- model=shufflenetv2
+- fold=1

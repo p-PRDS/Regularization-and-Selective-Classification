@@ -1,0 +1,35 @@
+# @package _global_
+
+defaults:
+  - override /train: estimation_finetuning_lastlayer
+  - override /train/scheduler: null #CosineAnnealingLR
+  - override /model: googlenet
+  - _self_
+
+train:
+  classifier: ${model.netname}_LS_0_MU_1.0_CM_1.0_WD_0.0005_fold_${fold}_LastStep
+  set_model:
+    - _target_: torch.nn.Module.load_state_dict
+      state_dict:
+        _target_: torch.load
+        f: ${paths.models}/cifar/classifiers/${model.netname}/weights/${train.classifier}.pt
+    - _target_: regularization_and_sc.fine_tuning.utils.freeze_layers
+      freeze_last_layer: false
+      freeze_batchnorm_weights: true
+      freeze_batchnorm_statistics: true
+      reset_weights: false
+
+  
+  wandb:
+    group: ${model.netname}MUCM_FineTuning_LastLayer_LR_${train.optimizer.lr}
+  optimizer:
+    weight_decay: 0
+
+  name: ${train.wandb.group}_fold_${fold}
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      train.optimizer.lr: 0.1
+      fold: 0

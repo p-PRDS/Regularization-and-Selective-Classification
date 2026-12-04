@@ -1,0 +1,4 @@
+- train.loss.label_smoothing=0
+- train.mixup=0
+- train.cutmix=1.0
+- fold=3

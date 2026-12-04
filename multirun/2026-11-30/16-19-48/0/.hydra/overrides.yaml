@@ -1,0 +1,3 @@
+- +experiments=classifier_search/_cutmix
+- model=densenet121
+- fold=0

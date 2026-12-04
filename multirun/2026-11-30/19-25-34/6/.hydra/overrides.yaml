@@ -1,0 +1,3 @@
+- +experiments=classifier_search/_cutmix
+- model=resnext50
+- fold=0

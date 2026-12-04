@@ -1,0 +1,3 @@
+- train.optimizer.lr=0.01
+- fold=0
+- +experiments=train_finetuning_LS

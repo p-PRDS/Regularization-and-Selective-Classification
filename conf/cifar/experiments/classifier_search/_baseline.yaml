@@ -1,0 +1,10 @@
+# @package _global_
+defaults:
+  - override /train: classification
+  - override /train/loss: CrossEntropy
+  - override /model: googlenet
+  - _self_
+
+train:
+  mixup: 0
+  cutmix: 0

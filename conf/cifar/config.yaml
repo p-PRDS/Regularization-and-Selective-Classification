@@ -7,3 +7,5 @@ defaults:
 paths:
   project: /home/pedro-pordeus/regularization_and_sc
   models: ${paths.project}/models
+
+fold: 0

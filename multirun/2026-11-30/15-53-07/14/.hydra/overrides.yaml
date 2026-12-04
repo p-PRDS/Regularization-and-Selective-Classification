@@ -1,0 +1,3 @@
+- model=googlenet
+- fold=2
+- +experiments=eval_estimation

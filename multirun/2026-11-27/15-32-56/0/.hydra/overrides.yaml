@@ -1,0 +1,5 @@
+- train.optimizer.lr=0.0001
+- train.loss.p=2
+- train.loss.beta=0.3
+- fold=0
+- +experiments=train_finetuning_CEClassifier_LogitNorm

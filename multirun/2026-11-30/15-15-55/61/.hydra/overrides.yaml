@@ -1,0 +1,4 @@
+- model=googlenet
+- eval.run_tag=LS_0.1_MU_1.0_CM_1.0_WD_0.0005
+- fold=1
+- +experiments=eval_classifiers

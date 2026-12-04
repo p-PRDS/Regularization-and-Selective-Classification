@@ -1,37 +1,12 @@
+defaults:
+  - metrics: classifier
+  - _self_
+
 model:
-  path: ${paths.models}/cifar/classifiers/${model.name}
-  weights_name: ${model.name}_bestClassifier
-  checkpoint: LastStep
+  path: ${paths.models}/cifar/classifiers/${model.netname}
+  weights_name: ${model.netname}_LS_0_MU_0_CM_0_WD_0.0005_fold_${fold}_LastStep
 
 data_seed: 42
 valid_prop: 0.1
-folds: [0, 1, 2, 3, 4]
 
-metrics_dict:
-  test: 
-    Accuracy:
-      _target_: regularization_and_sc.utils.metrics.accuracy
-      _partial_: true 
-    NLL:
-      _target_: torch.nn.CrossEntropyLoss
-    AURC:
-      _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
-      _partial_: true
-  val: 
-    Accuracy:
-      _target_: regularization_and_sc.utils.metrics.accuracy
-      _partial_: true 
-    NLL:
-      _target_: torch.nn.CrossEntropyLoss
-    AURC:
-      _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
-      _partial_: true
-  train:
-    Accuracy:
-      _target_: regularization_and_sc.utils.metrics.accuracy
-      _partial_: true 
-    NLL:
-      _target_: torch.nn.CrossEntropyLoss
-    AURC:
-      _target_: regularization_and_sc.utils.metrics.AURC_fromlogits
-      _partial_: true
+metrics_df_name: ${model.netname}_LS_0_MU_0_CM_0_WD_0.0005_LastStep

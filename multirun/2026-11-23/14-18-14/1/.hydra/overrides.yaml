@@ -1,0 +1,4 @@
+- train.optimizer.lr=0.0001
+- train.loss.beta=0.8
+- fold=0
+- +experiments=train_finetuning_LogitNorm

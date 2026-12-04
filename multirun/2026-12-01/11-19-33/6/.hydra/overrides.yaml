@@ -1,0 +1,4 @@
+- model=resnet50
+- eval.run_tag=FT_LogitNorm_Cosine
+- fold=0
+- +experiments=eval_estimation_LogitNorm

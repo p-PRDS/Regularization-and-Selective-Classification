@@ -17,4 +17,4 @@ hydra:
         train.loss.label_smoothing: 0.1
         train.mixup: 1.0
         train.cutmix: 1.0
-        train.fold: 0,1,2,3,4
+        train.fold: 4

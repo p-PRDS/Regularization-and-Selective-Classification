@@ -1,0 +1,3 @@
+- +experiments=classifier_search/_cutmix
+- model=xception
+- fold=2

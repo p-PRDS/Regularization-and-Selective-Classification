@@ -1,0 +1,2 @@
+_target_: regularization_and_sc.cifar.utils.get_googlenet_with_new_head
+head_size: 1

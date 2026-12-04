@@ -1,0 +1,3 @@
+- model=mobilenetv2
+- fold=2
+- +experiments=train_finetuning

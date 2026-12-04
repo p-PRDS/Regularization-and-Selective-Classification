@@ -1,0 +1,4 @@
+- model=vgg16
+- eval.run_tag=LogitNorm_Cosine
+- fold=0
+- +experiments=eval_estimation_LogitNorm

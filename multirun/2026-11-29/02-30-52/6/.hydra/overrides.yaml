@@ -1,0 +1,3 @@
+- +experiments=classifier_search/_label_smoothing
+- model=vgg16
+- fold=0

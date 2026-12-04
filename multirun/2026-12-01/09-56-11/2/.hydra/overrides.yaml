@@ -1,0 +1,3 @@
+- model=densenet121
+- fold=2
+- +experiments=train_finetuning

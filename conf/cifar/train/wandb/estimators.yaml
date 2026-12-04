@@ -1,6 +1,5 @@
 project: RegularizationInSC-Cifar-Estimators
-group: ${train.name}
-name: ${train.wandb.group}_${train.fold}
+name: ${train.name}
 config:
   batchsize: ${train.batchsize}
   weight_decay: ${train.optimizer.weight_decay}

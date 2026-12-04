@@ -1,0 +1,22 @@
+# @package _global_
+
+defaults:
+  - override /eval: estimation
+  - override /model: googlenet
+  - _self_
+
+eval:
+  model:
+    path: ${paths.models}/cifar/estimators/finetuning/${model.netname}
+    weights_name: ${eval.metrics_df_name}_fold_${fold}_LastStep
+
+  run_tag: FT_LogitNorm_Cosine
+  metrics_df_name: ${model.netname}_${eval.run_tag}
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model: mobilenetv2, resnet50, vgg16, shufflenetv2 
+      eval.run_tag: FT_LogitNorm_Cosine, LogitNorm_Cosine
+      fold: 0,1,2

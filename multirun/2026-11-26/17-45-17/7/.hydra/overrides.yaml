@@ -1,0 +1,4 @@
+- train.optimizer.lr=0.0005
+- train.loss.beta=1
+- fold=2
+- +experiments=train_finetuning_AddCE

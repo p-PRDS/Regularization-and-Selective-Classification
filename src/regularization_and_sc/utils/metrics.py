@@ -68,8 +68,8 @@ def AUROC_fromlogits(y_pred,y_true,confidence = None, risk_fn = wrong_class):
     risk = risk_fn(y_pred,y_true).float()
     return AUROC(risk,confidence)
 
-def AURC_fromlogits(y_pred,y_true,confidence = None, risk_fn = wrong_class, coverages = None):
-    if confidence is None: confidence = MSP(y_pred)
+def AURC_fromlogits(y_pred,y_true,confidence = None, risk_fn = wrong_class, coverages = None, confidence_fn=MSP):
+    if confidence is None: confidence = confidence_fn(y_pred)
     risk = risk_fn(y_pred,y_true).float()
     return AURC(risk,confidence,coverages)
 
@@ -305,18 +305,26 @@ def cov_at_risk_fromlogits(logits, labels, risk_point):
     return cov_at_risk(risk, confidence, risk_point)
 
 class FC_AURC():
-    def __init__(self, classifier_logits_path:str):
-        self.classifier_preds = predicted_class(torch.load(classifier_logits_path))
+    def __init__(self, classifier_logits_path:str, ensemble=False):
+        logits = torch.load(classifier_logits_path)
+        self.ensemble = ensemble
+        if ensemble:
+            self.classifier_logits = logits
+        self.classifier_preds = predicted_class(logits)
     def __call__(self, logits, labels):
         loss = (self.classifier_preds != labels).float()
-        conf = logits.softmax(-1)[torch.arange(len(logits)), self.classifier_preds]
+        if self.ensemble:
+            logs = (logits+self.classifier_logits)/2
+        else:
+            logs = logits
+        conf = logs.softmax(-1)[torch.arange(len(logits)), self.classifier_preds]
         return AURC(loss, conf)
 
 
 from .pNormEstimators import optimize_maxlogit, pNormMaxLogit
-def pNormMaxLogit_AURC(logits, labels, val_logits_path, val_labels_path):
-    val_logits = torch.load(val_logits_path)
-    val_labels = torch.load(val_labels_path)
+def pNormMaxLogit_AURC(logits, labels, val_logits_path=None, val_labels_path=None):
+    val_logits = torch.load(val_logits_path) if val_logits_path else logits
+    val_labels = torch.load(val_labels_path) if val_labels_path else labels
     val_risk = wrong_class(val_logits, val_labels)
     p = optimize_maxlogit.p(val_logits, val_risk)
     conf = pNormMaxLogit(logits, p)

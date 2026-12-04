@@ -1,0 +1,2 @@
+- model=shufflenetv2
+- +experiments=eval_classifiers

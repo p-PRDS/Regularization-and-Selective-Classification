@@ -1,0 +1,4 @@
+- model=vgg16
+- eval.run_tag=LS_0.1_MU_0_CM_0_WD_0.0005
+- fold=3
+- +experiments=eval_classifiers
